@@ -129,4 +129,24 @@ router.get('/all', async (req, res) => {
   }
 });
 
+// GET /api/donations/:id/receipt - Download donation receipt PDF
+router.get('/:id/receipt', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const rows = await sql`SELECT * FROM donations WHERE id = ${id} LIMIT 1`;
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Donation not found' });
+    }
+    const donation = rows[0];
+    const pdfBuffer = await generate80GPdf(donation);
+    const safeTxn = String(donation.txn_id || donation.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="Donation_Receipt_${safeTxn}.pdf"`);
+    res.send(pdfBuffer);
+  } catch (error) {
+    console.error('Receipt generation error:', error);
+    res.status(500).json({ success: false, message: 'Failed to generate receipt' });
+  }
+});
+
 module.exports = router;
