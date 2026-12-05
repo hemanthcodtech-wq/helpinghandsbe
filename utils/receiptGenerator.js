@@ -1,5 +1,7 @@
 const PDFDocument = require('pdfkit');
 const https = require('https');
+const fs = require('fs');
+const path = require('path');
 
 const DEFAULT_LOGO_URL =
   'https://res.cloudinary.com/dwmjz9csc/image/upload/v1786889497/9ec8064b-61d9-4e70-897d-4790e9ea2cdf-removebg-preview_ogtw6d.png';
@@ -226,7 +228,12 @@ function generate80GPdf(donationData) {
 
       drawStamp(doc, contentX + contentW - 145, sigY + 28);
 
-      doc.fillColor('#1F4E8C').font('Helvetica-Oblique').fontSize(12).text('A M Praveen Kumar', contentX + contentW - 115, sigY + 8, { width: 115, align: 'center' });
+      const signPath = path.resolve(__dirname, '../../helpinghands-main/public/images/sign.png');
+      if (fs.existsSync(signPath)) {
+        doc.image(signPath, contentX + contentW - 102, sigY - 2, { fit: [88, 28], align: 'center' });
+      } else {
+        doc.fillColor('#1F4E8C').font('Helvetica-Oblique').fontSize(12).text('A M Praveen Kumar', contentX + contentW - 115, sigY + 8, { width: 115, align: 'center' });
+      }
       doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(9).text('A M PRAVEEN KUMAR', contentX + contentW - 115, sigY + 28, { width: 115, align: 'center' });
       doc.fillColor(TEXT_MUTED).font('Helvetica').fontSize(7.5).text('Founder & President', contentX + contentW - 115, sigY + 40, { width: 115, align: 'center' });
       doc.text('Authorised Signatory', contentX + contentW - 115, sigY + 50, { width: 115, align: 'center' });
